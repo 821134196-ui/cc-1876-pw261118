@@ -1,0 +1,20 @@
+# Yosys synthesis script for window_capture (generic / FPGA-neutral).
+# Run from the project root:
+#   yosys -s synth/synth.ys
+# or on Windows:  yosys -s synth\synth.ys
+
+read_verilog rtl/window_capture.v
+
+# Generic synthesis: infer the 512x16 memory and all registers; no latch
+# inference is allowed by the RTL coding style (all clocked state, combinational
+# blocks have default assignments).
+synth -top window_capture
+
+# Sanity checks: driver conflicts, unconnected ports, etc.
+check
+
+# Report resource usage (FFs, memories, latch cells must be absent).
+stat
+
+# Emit a structural netlist for inspection / downstream toolchains.
+write_verilog -noexpr build/window_capture_synth.v
